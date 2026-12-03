@@ -9,15 +9,19 @@ service cloud.firestore {
                     && request.resource.data.name.size() > 0
                     && request.resource.data.name.size() <= 100;
 
+      function validTodo(d) {
+        return d.text is string && d.text.size() > 0 && d.text.size() <= 500
+            && d.done is bool
+            && (!('desc' in d) || (d.desc is string && d.desc.size() <= 5000))
+            && (!('priority' in d) || (d.priority is int && d.priority >= 0 && d.priority <= 3));
+      }
+
       match /todos/{todoId} {
         allow read, delete: if true;
-        allow create: if request.resource.data.keys().hasOnly(['text', 'done', 'createdAt', 'author'])
-                      && request.resource.data.text is string
-                      && request.resource.data.text.size() > 0
-                      && request.resource.data.text.size() <= 500
-                      && request.resource.data.done is bool;
-        allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
-                      && request.resource.data.done is bool;
+        allow create: if request.resource.data.keys().hasOnly(['text', 'done', 'createdAt', 'desc', 'priority'])
+                      && validTodo(request.resource.data);
+        allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'desc', 'priority', 'text'])
+                      && validTodo(request.resource.data);
       }
     }
   }
