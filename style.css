@@ -1,0 +1,208 @@
+:root {
+  --bg: #fafafa;
+  --fg: #111;
+  --muted: #8a8a8a;
+  --line: #e6e6e6;
+  --accent: #111;
+  --danger: #c0392b;
+  --radius: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111;
+    --fg: #eee;
+    --muted: #777;
+    --line: #262626;
+    --accent: #eee;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 56px 20px 80px;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+}
+
+h2 {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 40px 0 12px;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+form.row {
+  display: flex;
+  gap: 8px;
+}
+
+input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color .15s;
+}
+input[type="text"]:focus { border-color: var(--fg); }
+input.code { text-transform: uppercase; letter-spacing: 0.15em; font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+button.ghost {
+  background: transparent;
+  color: var(--fg);
+  border-color: var(--line);
+}
+button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+}
+button.link:hover { color: var(--fg); }
+button:disabled { opacity: .5; cursor: default; }
+
+ul.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.project-item:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+.project-item .code-tag { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--muted); font-size: 13px; }
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.back { margin-bottom: 24px; display: inline-block; }
+
+.invite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0 32px;
+  font-size: 14px;
+}
+.invite .code-big {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 4px 12px;
+}
+
+.todo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.todo .check {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--bg);
+  font-size: 12px;
+}
+.todo.done .check { background: var(--fg); border-color: var(--fg); }
+.todo .text {
+  flex: 1;
+  word-break: break-word;
+  cursor: pointer;
+}
+.todo.done .text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.todo .del {
+  opacity: 0;
+  transition: opacity .15s;
+  font-size: 18px;
+  line-height: 1;
+}
+.todo:hover .del, .todo .del:focus { opacity: 1; }
+@media (hover: none) { .todo .del { opacity: 1; } }
+.todo .del:hover { color: var(--danger); }
+
+.empty { padding: 24px 0; color: var(--muted); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--fg);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.setup code, .setup pre {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+.setup pre {
+  background: var(--line);
+  padding: 12px;
+  border-radius: var(--radius);
+  overflow-x: auto;
+}

@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A project can be read only by its code: listing all projects is denied.
+    match /projects/{code} {
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 100;
+
+      match /todos/{todoId} {
+        allow read, delete: if true;
+        allow create: if request.resource.data.keys().hasOnly(['text', 'done', 'createdAt', 'author'])
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() > 0
+                      && request.resource.data.text.size() <= 500
+                      && request.resource.data.done is bool;
+        allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+                      && request.resource.data.done is bool;
+      }
+    }
+  }
+}
