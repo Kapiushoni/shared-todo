@@ -4,9 +4,8 @@ const app = document.getElementById("app");
 const STORE_KEY = "todo.projects";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I
 const CODE_LEN = 6;
-const PRIORITIES = ["low", "med", "high", "crit"];
+const PRIORITIES = ["Низкий", "Обычный", "Высокий", "Срочный"];
 const DEFAULT_PRIO = 1;
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- tiny DOM helper ----------
 function h(tag, props = {}, ...children) {
@@ -25,22 +24,8 @@ function h(tag, props = {}, ...children) {
   return el;
 }
 
-const title = (text) => h("h1", { class: "glitch", "data-text": text }, text);
-
-function typed(text, cls = "muted") {
-  const el = h("p", { class: `${cls} typed` });
-  const cursor = h("span", { class: "cursor" }, "█");
-  if (reducedMotion) { el.append(text, cursor); return el; }
-  let i = 0;
-  const node = document.createTextNode("");
-  el.append(node, cursor);
-  const tick = () => {
-    node.data = text.slice(0, ++i);
-    if (i < text.length) setTimeout(tick, 18 + Math.random() * 30);
-  };
-  setTimeout(tick, 150);
-  return el;
-}
+const title = (text) => h("h1", {}, text);
+const typed = (text) => h("p", { class: "muted" }, text);
 
 let toastTimer;
 function toast(msg) {
@@ -50,39 +35,6 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (t.hidden = true), 2200);
 }
-
-// ---------- matrix rain background ----------
-(function rain() {
-  if (reducedMotion) return;
-  const c = document.getElementById("rain");
-  const ctx = c.getContext("2d");
-  const glyphs = "アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF<>/{}[]#$";
-  const size = 16;
-  let cols = [];
-  const resize = () => {
-    c.width = innerWidth;
-    c.height = innerHeight;
-    cols = Array.from({ length: Math.ceil(c.width / size) }, () => Math.random() * -50);
-  };
-  resize();
-  addEventListener("resize", resize);
-  let last = 0;
-  const draw = (t) => {
-    requestAnimationFrame(draw);
-    if (t - last < 55 || document.hidden) return;
-    last = t;
-    ctx.fillStyle = "rgba(5, 8, 6, 0.12)";
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.font = `${size - 2}px JetBrains Mono, monospace`;
-    cols.forEach((y, i) => {
-      const ch = glyphs[(Math.random() * glyphs.length) | 0];
-      ctx.fillStyle = Math.random() > 0.97 ? "#d6ffe6" : "#00ff88";
-      ctx.fillText(ch, i * size, y * size);
-      cols[i] = y * size > c.height && Math.random() > 0.975 ? 0 : y + 1;
-    });
-  };
-  requestAnimationFrame(draw);
-})();
 
 // ---------- local list of joined projects ----------
 const loadProjects = () => {
@@ -123,7 +75,7 @@ function prioPicker(initial, onChange) {
 if (!firebaseConfig.projectId) {
   app.replaceChildren(
     h("div", { class: "setup" },
-      title("setup_required"),
+      title("Почти готово"),
       typed("Сайту нужна база данных Firebase, чтобы проекты были общими."),
       h("p", {}, "Заполните ", h("code", {}, "config.js"), " конфигом веб-приложения из Firebase Console."),
     ),
@@ -154,8 +106,8 @@ async function start() {
   function renderHome() {
     const projects = loadProjects();
 
-    const createInput = h("input", { type: "text", placeholder: "название проекта", maxlength: "100" });
-    const createBtn = h("button", { type: "submit", class: "primary" }, "init");
+    const createInput = h("input", { type: "text", placeholder: "Название проекта", maxlength: "100" });
+    const createBtn = h("button", { type: "submit", class: "primary" }, "Создать");
     const createForm = h("form", {
       class: "row",
       onSubmit: async (e) => {
@@ -175,7 +127,7 @@ async function start() {
       },
     }, h("label", { class: "prompt" }, createInput), createBtn);
 
-    const joinInput = h("input", { type: "text", class: "code", placeholder: "код", maxlength: "12" });
+    const joinInput = h("input", { type: "text", class: "code", placeholder: "КОД", maxlength: "12" });
     const joinForm = h("form", {
       class: "row",
       onSubmit: (e) => {
@@ -184,16 +136,16 @@ async function start() {
         if (!code) return joinInput.focus();
         location.hash = `#/p/${code}`;
       },
-    }, h("label", { class: "prompt" }, joinInput), h("button", { type: "submit", class: "ghost" }, "connect"));
+    }, h("label", { class: "prompt" }, joinInput), h("button", { type: "submit", class: "ghost" }, "Войти"));
 
     app.replaceChildren(
-      title("todo://"),
-      typed("Общие списки задач. Создай проект, отдай код, работайте вместе."),
-      h("h2", {}, "new_project"),
+      title("Todo"),
+      typed("Общие списки задач по коду приглашения."),
+      h("h2", {}, "Новый проект"),
       createForm,
-      h("h2", {}, "join --code"),
+      h("h2", {}, "Присоединиться по коду"),
       joinForm,
-      projects.length ? h("h2", {}, "ls ~/projects") : null,
+      projects.length ? h("h2", {}, "Мои проекты") : null,
       projects.length
         ? h("ul", { class: "list" }, projects.map((p, i) =>
             h("li", {
@@ -223,18 +175,18 @@ async function start() {
 
   // ---------- project ----------
   async function openProject(code) {
-    app.replaceChildren(h("p", { class: "muted" }, `> connecting ${code}`, h("span", { class: "cursor" }, "█")));
+    app.replaceChildren(h("p", { class: "muted" }, "Загрузка…"));
     let snap;
     try {
       snap = await fs.getDoc(fs.doc(db, "projects", code));
     } catch (err) {
       console.error(err);
-      app.replaceChildren(backLink(), title("connection_error"), typed("Ошибка соединения с базой."));
+      app.replaceChildren(backLink(), title("Ошибка"), typed("Ошибка соединения с базой."));
       return;
     }
     if (!snap.exists()) {
       forgetProject(code);
-      app.replaceChildren(backLink(), title("404"), typed(`Проекта с кодом ${code} нет.`));
+      app.replaceChildren(backLink(), title("Не найдено"), typed(`Проекта с кодом ${code} нет.`));
       return;
     }
     const name = snap.data().name;
@@ -243,18 +195,18 @@ async function start() {
   }
 
   function backLink() {
-    return h("button", { class: "link back", onClick: () => (location.hash = "") }, "← cd ..");
+    return h("button", { class: "link back", onClick: () => (location.hash = "") }, "← Проекты");
   }
 
   function renderProject(code, name) {
     const inviteUrl = `${location.origin}${location.pathname}#/p/${code}`;
-    const list = h("ul", { class: "list" }, h("li", { class: "empty" }, "loading…"));
+    const list = h("ul", { class: "list" }, h("li", { class: "empty" }, "Загрузка…"));
     const statsText = h("span", {}, "0/0");
     const barFill = h("i", { style: "width:0%" });
 
     // composer
     let prio = DEFAULT_PRIO;
-    const input = h("input", { type: "text", placeholder: "новая задача", maxlength: "500" });
+    const input = h("input", { type: "text", placeholder: "Новая задача", maxlength: "500" });
     const descArea = h("textarea", { placeholder: "описание (необязательно)", maxlength: "5000", rows: "3" });
     descArea.hidden = true;
     const descToggle = h("button", {
@@ -287,7 +239,7 @@ async function start() {
         }
       },
     },
-      h("div", { class: "field" }, h("label", { class: "prompt" }, input), h("button", { type: "submit", class: "primary" }, "push")),
+      h("div", { class: "field" }, h("label", { class: "prompt" }, input), h("button", { type: "submit", class: "primary" }, "Добавить")),
       descArea,
       h("div", { class: "meta" }, prioPicker(prio, (v) => (prio = v)), descToggle),
     );
@@ -313,13 +265,13 @@ async function start() {
               location.hash = "";
             }
           },
-        }, "exit"),
+        }, "Покинуть"),
       ),
       h("div", { class: "invite" },
-        h("span", { class: "muted" }, "invite_code:"),
+        h("span", { class: "muted" }, "Код приглашения"),
         h("span", { class: "code-big" }, code),
-        h("button", { class: "link", onClick: () => copy(code, "Код скопирован") }, "[copy code]"),
-        h("button", { class: "link", onClick: () => copy(inviteUrl, "Ссылка скопирована") }, "[copy link]"),
+        h("button", { class: "link", onClick: () => copy(code, "Код скопирован") }, "копировать код"),
+        h("button", { class: "link", onClick: () => copy(inviteUrl, "Ссылка скопирована") }, "копировать ссылку"),
       ),
       form,
       h("div", { class: "stats" }, statsText, h("div", { class: "bar" }, barFill)),
@@ -342,11 +294,11 @@ async function start() {
       if (editing()) return; // don't wipe a description that is being typed
 
       const done = todos.filter((t) => t.done).length;
-      statsText.textContent = `${done}/${todos.length} done`;
+      statsText.textContent = `${done} из ${todos.length}`;
       barFill.style.width = todos.length ? `${(done / todos.length) * 100}%` : "0%";
 
       if (!todos.length) {
-        list.replaceChildren(h("li", { class: "empty" }, "задач пока нет"));
+        list.replaceChildren(h("li", { class: "empty" }, "Задач пока нет."));
         return;
       }
       const items = todos.map((t) => {
@@ -378,19 +330,19 @@ async function start() {
       render(todos);
     }, (err) => {
       console.error(err);
-      list.replaceChildren(h("li", { class: "empty" }, "ошибка загрузки задач"));
+      list.replaceChildren(h("li", { class: "empty" }, "Ошибка загрузки задач."));
     });
   }
 
   function todoItem(code, t, { isNew, justDone, open }) {
     const ref = fs.doc(db, "projects", code, "todos", t.id);
-    const fail = (e) => { console.error(e); toast("Ошибка: обновите правила Firestore?"); };
+    const fail = (e) => { console.error(e); toast("Не удалось сохранить"); };
     const isOpen = open.has(t.id);
 
     const toggleDone = () => fs.updateDoc(ref, { done: !t.done }).catch(fail);
     const cyclePrio = () => fs.updateDoc(ref, { priority: (t.priority + 1) % PRIORITIES.length }).catch(fail);
 
-    const desc = h("textarea", { placeholder: "описание…", maxlength: "5000", rows: "3", value: t.desc });
+    const desc = h("textarea", { placeholder: "Описание…", maxlength: "5000", rows: "3", value: t.desc });
     desc.addEventListener("change", () => {
       const v = desc.value.trim();
       if (v !== t.desc) fs.updateDoc(ref, { desc: v }).catch(fail);
@@ -406,7 +358,7 @@ async function start() {
     },
       h("div", { class: "row-main" },
         h("button", { class: "check", "aria-label": t.done ? "Вернуть" : "Выполнено", onClick: toggleDone }, t.done ? "✓" : ""),
-        h("button", { class: "tag", title: "Сменить приоритет", onClick: cyclePrio }, PRIORITIES[t.priority]),
+        h("button", { class: "tag", title: `${PRIORITIES[t.priority]} приоритет. Нажмите, чтобы сменить`, "aria-label": `Приоритет: ${PRIORITIES[t.priority]}`, onClick: cyclePrio }),
         h("span", {
           class: "text",
           title: "Описание",
