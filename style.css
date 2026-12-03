@@ -67,6 +67,7 @@ h2 {
 
 /* ---------- forms ---------- */
 form.row, .field { display: flex; gap: 8px; }
+.prompt { flex: 1; min-width: 0; display: flex; }
 
 input[type="text"], textarea {
   flex: 1;
