@@ -1,5 +1,7 @@
 # Todo
 
+**Сайт:** https://kapiushoni.github.io/shared-todo/
+
 Минималистичные общие todo-списки. Статический сайт для GitHub Pages, данные хранятся в Firebase Firestore.
 
 - создать проект и получить 6-символьный код;
